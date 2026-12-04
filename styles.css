@@ -732,8 +732,9 @@ html.theme-ready .theme-toggle {
 .statsband { border-top:1px solid var(--border); border-bottom:1px solid var(--border); background:var(--statsband-bg); }
 .statsband-inner { max-width:var(--maxw); margin:0 auto; padding:2.4rem clamp(1rem,4vw,2.5rem);
   display:grid; grid-template-columns:repeat(4,1fr); gap:1.5rem; text-align:center; }
-.statt .s-num { font-family:var(--font-display); font-weight:800; font-size:clamp(2rem,4.4vw,2.9rem); line-height:1; }
-.statt .s-lbl { color:var(--muted); margin-top:.5rem; font-size:.92rem; }
+.statt .s-num { font-family:var(--font-display); font-weight:800; font-size:clamp(1.7rem,3.4vw,2.5rem); line-height:1.08; }
+.statt .s-lbl { font-family:var(--font-mono); color:var(--text); margin-top:.6rem; font-size:.76rem; font-weight:600; letter-spacing:.1em; text-transform:uppercase; }
+.statt .s-sub { color:var(--muted); margin-top:.35rem; font-size:.86rem; line-height:1.45; }
 
 /* --- ROI calculator --- */
 .roi { display:grid; grid-template-columns:1.1fr 1fr; gap:2rem; align-items:center; padding:clamp(1.5rem,3vw,2.4rem); }
@@ -892,3 +893,37 @@ html.theme-ready .theme-toggle {
 :root[data-theme="light"] .chat-panel { background:#ffffff; }
 :root[data-theme="light"] .msg.bot { background:#f1f5f9; border-color:rgba(15,23,42,.08); }
 :root[data-theme="light"] #pt .pt-logo { filter:drop-shadow(0 6px 14px rgba(20,92,194,.25)); }
+
+/* ===================== 21. Phase 2A: ERP modules, Trial CTA, Packages ===================== */
+.cta-actions { display:flex; align-items:center; justify-content:center; gap:.9rem; flex-wrap:wrap; }
+
+/* featured module (Owner Dashboard on services.html) */
+.module-featured { margin-bottom:1.4rem; padding:clamp(1.7rem,3vw,2.3rem); border-color:var(--border-strong); }
+.module-featured-head { display:flex; align-items:flex-start; gap:1.1rem; margin-bottom:1.3rem; }
+.module-featured-head .card-icon { margin-bottom:0; flex:none; }
+.module-featured-head h3 { font-size:clamp(1.3rem,2.4vw,1.6rem); margin-bottom:.35rem; }
+.module-featured-head p { color:var(--muted); font-size:.98rem; }
+.module-points { list-style:none; display:grid; grid-template-columns:repeat(2,1fr); gap:.95rem 1.5rem; margin-top:.4rem; }
+.module-points li { position:relative; padding-left:1.15rem; color:var(--muted); font-size:.94rem; line-height:1.55; }
+.module-points li::before { content:""; position:absolute; left:0; top:.56rem; width:6px; height:6px; border-radius:50%;
+  background:var(--cyan); box-shadow:0 0 8px var(--cyan); }
+.module-points li strong { color:var(--text); font-weight:600; }
+:root[data-theme="light"] .module-points li::before { box-shadow:none; }
+
+/* packages A/B/C */
+.pkg-card { display:flex; flex-direction:column; }
+.pkg-badge { display:inline-flex; align-self:flex-start; margin-bottom:1rem; padding:.28rem .72rem; border-radius:999px;
+  font-family:var(--font-mono); font-size:.72rem; font-weight:600; letter-spacing:.12em; text-transform:uppercase;
+  color:var(--cyan); background:var(--card-icon-bg); border:1px solid var(--border-strong); }
+.pkg-card h3 { font-size:1.25rem; margin-bottom:.6rem; }
+.pkg-card p { color:var(--muted); font-size:.95rem; margin-bottom:1.5rem; flex:1; }
+.pkg-card .btn { width:100%; justify-content:center; }
+.pkg-note { text-align:center; color:var(--muted); font-size:.92rem; max-width:64ch; margin:1.8rem auto 0; }
+
+@media (max-width:760px) {
+  .module-points { grid-template-columns:1fr; }
+  .module-featured-head { flex-direction:column; gap:.9rem; }
+}
+@media (max-width:520px) {
+  .statsband-inner { grid-template-columns:1fr; gap:1.35rem; }
+}
