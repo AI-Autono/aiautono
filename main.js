@@ -485,3 +485,163 @@ function ptCoverThen(cb) {
     addMsg(q, 'user'); text.value = ''; botReply(q);
   });
 })();
+
+/* ===================== PHASE 1: Theme controller & Social links ===================== */
+
+/* Theme toggle & OS preference sync (does NOT initialize theme; inline <head> script owns initialization) */
+(function () {
+  var THEME_KEY = 'aiautono_theme';
+  var THEME_COLORS = { dark: '#04060f', light: '#f8fafc' };
+  var root = document.documentElement;
+  var btn = document.getElementById('themeToggle');
+  var metaTheme = document.querySelector('meta[name="theme-color"]');
+
+  function getStoredTheme() {
+    try {
+      var v = localStorage.getItem(THEME_KEY);
+      return (v === 'light' || v === 'dark') ? v : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function saveTheme(theme) {
+    try { localStorage.setItem(THEME_KEY, theme); } catch (e) {}
+  }
+
+  function currentTheme() {
+    return root.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+  }
+
+  function syncUI(theme) {
+    if (metaTheme) metaTheme.setAttribute('content', THEME_COLORS[theme] || THEME_COLORS.dark);
+    if (btn) {
+      var next = theme === 'light' ? 'dark' : 'light';
+      btn.setAttribute('aria-label', 'Switch to ' + next + ' mode');
+      btn.setAttribute('aria-pressed', theme === 'light' ? 'true' : 'false');
+      btn.setAttribute('title', 'Switch to ' + next + ' mode');
+    }
+  }
+
+  function applyTheme(theme) {
+    root.setAttribute('data-theme', theme);
+    syncUI(theme);
+  }
+
+  /* Sync toggle button & meta to whatever the inline <head> script already initialized */
+  syncUI(currentTheme());
+
+  /* Enable smooth theme transitions only after initial page load to avoid flash */
+  if (!REDUCE) {
+    var enableTransitions = function () {
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () { root.classList.add('theme-ready'); });
+      });
+    };
+    if (document.readyState === 'complete') enableTransitions();
+    else window.addEventListener('load', enableTransitions, { once: true });
+  }
+
+  if (btn) {
+    btn.addEventListener('click', function () {
+      var next = currentTheme() === 'light' ? 'dark' : 'light';
+      applyTheme(next);
+      saveTheme(next);
+    });
+  }
+
+  /* Respond to OS theme changes ONLY when no manual preference is saved */
+  if (window.matchMedia) {
+    var mq = window.matchMedia('(prefers-color-scheme: light)');
+    var onOSChange = function (e) {
+      if (getStoredTheme()) return;
+      applyTheme(e.matches ? 'light' : 'dark');
+    };
+    if (typeof mq.addEventListener === 'function') mq.addEventListener('change', onOSChange);
+    else if (typeof mq.addListener === 'function') mq.addListener(onOSChange);
+  }
+})();
+
+/* Centralized footer social media renderer */
+(function () {
+  var PLATFORMS = [
+    {
+      key: 'facebook',
+      label: 'AI AUTONO on Facebook',
+      svg: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-8.2h2.76l.41-3.2H13.5V7.56c0-.93.26-1.56 1.59-1.56h1.7V3.14c-.3-.04-1.31-.14-2.49-.14-2.46 0-4.15 1.5-4.15 4.26V9.6H7.36v3.2h2.79V21h3.35Z"/></svg>'
+    },
+    {
+      key: 'linkedin',
+      label: 'AI AUTONO on LinkedIn',
+      svg: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.94 8.5H3.56V19.5h3.38V8.5ZM5.25 3.5a1.96 1.96 0 1 0 0 3.92 1.96 1.96 0 0 0 0-3.92ZM20.44 13.02c0-3.03-1.62-4.77-4.23-4.77-1.95 0-2.83 1.07-3.32 1.83V8.5H9.52c.04.98 0 11 0 11h3.37v-6.14c0-.33.02-.66.12-.89.26-.66.86-1.34 1.87-1.34 1.32 0 1.85 1.01 1.85 2.49V19.5h3.37l.34-6.48Z"/></svg>'
+    },
+    {
+      key: 'telegram',
+      label: 'AI AUTONO on Telegram',
+      svg: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.2 4.6a1.1 1.1 0 0 0-1.15-.15L3.3 11.2a1 1 0 0 0 .06 1.88l4.1 1.35 1.55 4.95a1 1 0 0 0 1.66.4l2.28-2.25 4.48 3.3a1.1 1.1 0 0 0 1.72-.66l2.45-14.3a1.1 1.1 0 0 0-.4-1.27ZM9.45 14.3l8.18-5.9-6.25 7.3-.28 2.42-1.17-3.7-.48-.12Z"/></svg>'
+    },
+    {
+      key: 'youtube',
+      label: 'AI AUTONO on YouTube',
+      svg: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.58 7.19a2.75 2.75 0 0 0-1.94-1.95C17.92 4.78 12 4.78 12 4.78s-5.92 0-7.64.46a2.75 2.75 0 0 0-1.94 1.95A28.7 28.7 0 0 0 2 12a28.7 28.7 0 0 0 .42 4.81 2.75 2.75 0 0 0 1.94 1.95c1.72.46 7.64.46 7.64.46s5.92 0 7.64-.46a2.75 2.75 0 0 0 1.94-1.95A28.7 28.7 0 0 0 22 12a28.7 28.7 0 0 0-.42-4.81ZM10 15.1V8.9l5.2 3.1-5.2 3.1Z"/></svg>'
+    },
+    {
+      key: 'instagram',
+      label: 'AI AUTONO on Instagram',
+      svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>'
+    },
+    {
+      key: 'tiktok',
+      label: 'AI AUTONO on TikTok',
+      svg: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 0 1-2.59 2.5 2.59 2.59 0 0 1-2.59-2.59 2.59 2.59 0 0 1 2.59-2.59c.27 0 .53.04.78.12V9.66a5.76 5.76 0 0 0-.78-.05A5.68 5.68 0 0 0 4.18 15.3 5.68 5.68 0 0 0 9.86 21a5.68 5.68 0 0 0 5.68-5.68V9.01a7.35 7.35 0 0 0 4.28 1.38V7.3a4.28 4.28 0 0 1-3.22-1.48Z"/></svg>'
+    }
+  ];
+
+  function isValidHttpUrl(value) {
+    if (typeof value !== 'string') return false;
+    var trimmed = value.trim();
+    if (!trimmed || trimmed === '#') return false;
+    try {
+      var parsed = new URL(trimmed);
+      return (parsed.protocol === 'http:' || parsed.protocol === 'https:') && !!parsed.hostname;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function renderSocialLinks(linksOverride) {
+    var wrap = document.getElementById('footerSocialWrap');
+    var container = document.getElementById('footerSocial');
+    if (!wrap || !container) return;
+
+    var config = linksOverride || (typeof SOCIAL_LINKS !== 'undefined' ? SOCIAL_LINKS : null);
+    container.innerHTML = '';
+
+    if (!config || typeof config !== 'object') {
+      wrap.hidden = true;
+      return;
+    }
+
+    var count = 0;
+    for (var i = 0; i < PLATFORMS.length; i++) {
+      var p = PLATFORMS[i];
+      var raw = config[p.key];
+      if (!isValidHttpUrl(raw)) continue;
+
+      var a = document.createElement('a');
+      a.href = raw.trim();
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.setAttribute('aria-label', p.label);
+      a.setAttribute('title', p.label);
+      a.innerHTML = p.svg;
+      container.appendChild(a);
+      count++;
+    }
+
+    wrap.hidden = count === 0;
+  }
+
+  window.renderSocialLinks = renderSocialLinks;
+  renderSocialLinks();
+})();
