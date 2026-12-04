@@ -11,10 +11,10 @@
    ===================================================================== */
 
 const SOCIAL_LINKS = {
-  facebook: "",
-  linkedin: "",
+  facebook: "https://www.facebook.com/share/1LnYVuPJgS/",
+  linkedin: "https://www.linkedin.com/in/ai-autono-081b47453",
   telegram: "",
-  youtube: "",
-  instagram: "",
-  tiktok: ""
+  youtube: "https://www.youtube.com/@AiAutono",
+  instagram: "https://www.instagram.com/aiautono247/",
+  tiktok: "https://www.tiktok.com/@ai.autono"
 };
